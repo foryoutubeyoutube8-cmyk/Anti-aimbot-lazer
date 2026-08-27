@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 ANTI-LAZER AIMBOT · STEAL A BRAINROT</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: #1a1a1a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+        }
+
+        #gameCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #111;
+            z-index: 1;
+            filter: grayscale(100%);
+        }
+
+        #lazer-panel {
+            position: fixed;
+            top: 80px;
+            left: 60px;
+            width: 380px;
+            background: #f0f0f0;
+            border: 4px solid #222;
+            box-shadow: 12px 12px 0 #111;
+            padding: 18px 20px 20px;
+            cursor: grab;
+            z-index: 9999;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #000;
+            filter: grayscale(100%);
+            transition: box-shadow 0.1s;
+        }
+
+        #lazer-panel:active {
+            cursor: grabbing;
+            box-shadow: 6px 6px 0 #111;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #222;
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+            cursor: grab;
+        }
+
+        .panel-header:active {
+            cursor: grabbing;
+        }
+
+        .panel-title {
+            font-size: 1.3rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 800;
+            background: #222;
+            color: #f0f0f0;
+            padding: 0 10px;
+            line-height: 1.8;
+            border: 2px solid #000;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .ctrl-btn {
+            background: #ddd;
+            border: 3px solid #111;
+            color: #111;
+            font-size: 1.4rem;
+            font-weight: 800;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.05s ease;
+            box-shadow: 4px 4px 0 #222;
+            line-height: 1;
+            font-family: 'Courier New', monospace;
+        }
+
+        .ctrl-btn:hover {
+            background: #bbb;
+            transform: scale(0.96);
+            box-shadow: 2px 2px 0 #222;
+        }
+
+        .ctrl-btn:active {
+            transform: scale(0.88);
+            box-shadow: none;
+        }
+
+        .lazer-toggle {
+            background: #e0e0e0;
+            border: 4px solid #111;
+            padding: 16px 12px;
+            margin: 10px 0 12px 0;
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: #000;
+            box-shadow: 6px 6px 0 #222;
+            transition: 0.08s linear;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            width: 100%;
+        }
+
+        .lazer-toggle:active {
+            transform: translate(4px, 4px);
+            box-shadow: 2px 2px 0 #222;
+        }
+
+        .lazer-toggle.active {
+            background: #111;
+            color: #f0f0f0;
+            border-color: #f0f0f0;
+            box-shadow: 6px 6px 0 #555;
+        }
+
+        .status-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #d0d0d0;
+            border: 3px solid #111;
+            padding: 10px 14px;
+            margin-top: 8px;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-badge {
+            background: #222;
+            color: #eee;
+            padding: 4px 14px;
+            border: 2px solid #000;
+        }
+
+        .badge-blink {
+            background: #000;
+            color: #fff;
+            padding: 4px 12px;
+            border: 2px solid #888;
+            transition: all 0.1s;
+        }
+
+        .lazer-beam-indicator {
+            background: #222;
+            color: #eee;
+            padding: 6px 8px;
+            margin-top: 6px;
+            text-align: center;
+            border: 2px solid #000;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .lazer-beam-indicator span {
+            display: inline-block;
+            animation: pulseText 0.9s infinite alternate;
+        }
+
+        @keyframes pulseText {
+            0% { opacity: 0.4; letter-spacing: 1px; }
+            100% { opacity: 1; letter-spacing: 4px; }
+        }
+
+        .footnote {
+            margin-top: 14px;
+            font-size: 0.7rem;
+            text-align: right;
+            border-top: 2px solid #222;
+            padding-top: 10px;
+            opacity: 0.7;
+            letter-spacing: 1px;
+        }
+
+        #lazer-panel.minimized .panel-content {
+            display: none;
+        }
+
+        #lazer-panel.minimized {
+            width: auto;
+            min-width: 180px;
+            padding: 10px 16px;
+        }
+
+        #lazer-panel.minimized .panel-header {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .lazer-stats {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            background: #ddd;
+            padding: 6px 10px;
+            border: 2px solid #222;
+            justify-content: space-between;
+        }
+
+        .stat-item {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .stat-value {
+            font-weight: 900;
+            background: #222;
+            color: #fff;
+            padding: 0 8px;
+        }
+
+        .deflect-indicator {
+            text-align: center;
+            padding: 4px;
+            margin-top: 4px;
+            font-size: 0.85rem;
+            background: #222;
+            color: #fff;
+            border: 2px solid #000;
+            min-height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .brainrot-score {
+            display: flex;
+            justify-content: space-between;
+            background: #d0d0d0;
+            border: 3px solid #222;
+            padding: 8px 12px;
+            margin-top: 6px;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 500px) {
+            #lazer-panel {
+                width: 280px;
+                top: 20px;
+                left: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+
+<div id="lazer-panel">
+    <div class="panel-header" id="drag-handle">
+        <span class="panel-title">🧠 ⚡ ANTI-LAZER</span>
+        <div class="window-controls">
+            <div class="ctrl-btn" id="minimize-btn">─</div>
+            <div class="ctrl-btn" id="maximize-btn">⬜</div>
+        </div>
+    </div>
+
+    <div class="panel-content">
+        <div class="lazer-toggle" id="lazer-toggle-btn">
+            ⚡ STEAL BRAINROT
+        </div>
+
+        <div class="status-area">
+            <span class="status-badge" id="status-text">⛔ OFF</span>
+            <span class="badge-blink" id="beam-indicator">🔴 LAZER</span>
+        </div>
+
+        <div class="lazer-beam-indicator" id="beam-message">
+            <span>🧠🧠🧠 BRAINROT BEAM 🧠🧠🧠</span>
+        </div>
+
+        <div class="brainrot-score">
+            <span>🧠 BRAINROT STOLEN:</span>
+            <span class="stat-value" id="brainrot-stolen">0</span>
+        </div>
+
+        <div class="lazer-stats">
+            <div class="stat-item">🎯 AIMBOT SHOTS: <span class="stat-value" id="aimbot-count">0</span></div>
+            <div class="stat-item">🛡️ DEFLECTED: <span class="stat-value" id="deflect-count">0</span></div>
+        </div>
+
+        <div class="deflect-indicator" id="deflect-status">⚪ WAITING FOR SHOT...</div>
+
+        <div class="footnote">
+            [ STEAL A BRAINROT · ANTI-AIMBOT ]
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        "use strict";
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let W, H;
+
+        function resizeCanvas() {
+            W = canvas.width = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // ----- GAME STATE (Steal a Brainrot) -----
+        const player = {
+            x: W / 2,
+            y: H / 2,
+            size: 20,
+            hit: false,
+            brainrot: 0
+        };
+
+        const enemies = [];
+        const lazers = [];
+        let aimbotShots = 0;
+        let deflectedShots = 0;
+        let brainrotStolen = 0;
+        let isAntiLazerActive = false;
+        let frameCount = 0;
+        let lastDeflectMessage = '';
+
+        // Enemy (shooter) class - mimics Steal a Brainrot enemies
+        class Enemy {
+            constructor() {
+                this.x = Math.random() * W;
+                this.y = Math.random() * H;
+                while (Math.abs(this.x - player.x) < 150 && Math.abs(this.y - player.y) < 150) {
+                    this.x = Math.random() * W;
+                    this.y = Math.random() * H;
+                }
+                this.size = 15;
+                this.speed = 0.5 + Math.random() * 0.5;
+                this.angle = Math.random() * Math.PI * 2;
+                this.shootTimer = 0;
+                this.shootInterval = 40 + Math.random() * 80;
+                this.isAimbot = Math.random() > 0.4; // 60% are aimbots
+                this.color = this.isAimbot ? '#888' : '#666';
+                this.brainrotLevel = Math.floor(Math.random() * 10) + 1;
+            }
+
+            update() {
+                this.x += Math.cos(this.angle) * this.speed;
+                this.y += Math.sin(this.angle) * this.speed;
+                
+                if (this.x < 0 || this.x > W) this.angle = Math.PI - this.angle;
+                if (this.y < 0 || this.y > H) this.angle = -this.angle;
+                
+                this.x = Math.max(0, Math.min(W, this.x));
+                this.y = Math.max(0, Math.min(H, this.y));
+
+                this.shootTimer++;
+                if (this.shootTimer >= this.shootInterval) {
+                    this.shootTimer = 0;
+                    this.shootLazer();
+                }
+            }
+
+            shootLazer() {
+                let targetX, targetY;
+                
+                if (this.isAimbot) {
+                    // AIMBOT: Perfect aim at player (Steal a Brainrot style)
+                    targetX = player.x + (Math.random() - 0.5) * 20;
+                    targetY = player.y + (Math.random() - 0.5) * 20;
+                } else {
+                    // NO AIMBOT: Random shooting
+                    targetX = player.x + (Math.random() - 0.5) * 300;
+                    targetY = player.y + (Math.random() - 0.5) * 300;
+                    targetX = Math.max(0, Math.min(W, targetX));
+                    targetY = Math.max(0, Math.min(H, targetY));
+                }
+
+                lazers.push({
+                    x: this.x,
+                    y: this.y,
+                    targetX: targetX,
+                    targetY: targetY,
+                    progress: 0,
+                    speed: 4 + Math.random() * 3,
+                    active: true,
+                    isAimbot: this.isAimbot,
+                    enemy: this,
+                    brainrot: this.brainrotLevel
+                });
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Brainrot indicator
+                ctx.fillStyle = '#fff';
+                ctx.font = '8px Courier New';
+                ctx.textAlign = 'center';
+                ctx.fillText(`🧠${this.brainrotLevel}`, this.x, this.y - this.size - 8);
+                
+                ctx.fillStyle = '#aaa';
+                ctx.font = '7px Courier New';
+                ctx.fillText(this.isAimbot ? '🤖 AIMBOT' : '👤 NORMAL', this.x, this.y + this.size + 14);
+            }
+        }
+
+        // ----- SPAWN ENEMIES -----
+        function spawnEnemy() {
+            if (enemies.length < 8) {
+                enemies.push(new Enemy());
+            }
+        }
+
+        // Spawn initial enemies
+        for (let i = 0; i < 5; i++) {
+            enemies.push(new Enemy());
+        }
+
+        // ----- UPDATE LAZERS -----
+        function updateLazers() {
+            for (let i = lazers.length - 1; i >= 0; i--) {
+                const lazer = lazers[i];
+                if (!lazer.active) {
+                    lazers.splice(i, 1);
+                    continue;
+                }
+
+                lazer.progress += lazer.speed / 100;
+                
+                const currentX = lazer.x + (lazer.targetX - lazer.x) * lazer.progress;
+                const currentY = lazer.y + (lazer.targetY - lazer.y) * lazer.progress;
+
+                // Check if lazer hits player
+                const dx = currentX - player.x;
+                const dy = currentY - player.y;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+
+                if (dist < player.size + 5) {
+                    // LAZER REACHED PLAYER!
+                    if (lazer.isAimbot && isAntiLazerActive) {
+                        // ANTI-LAZER DEFLECTS AIMBOT & STEALS BRAINROT!
+                        lazer.active = false;
+                        deflectedShots++;
+                        brainrotStolen += lazer.brainrot;
+                        lastDeflectMessage = `🛡️ AIMBOT DEFLECTED! +${lazer.brainrot}🧠 BRAINROT STOLEN!`;
+                        updateDeflectStatus(lastDeflectMessage, true);
+                        
+                        // Visual feedback
+                        player.hit = true;
+                        setTimeout(() => { player.hit = false; }, 200);
+                        
+                        // Brainrot explosion effect
+                        for (let j = 0; j < 20; j++) {
+                            setTimeout(() => {
+                                ctx.fillStyle = '#fff';
+                                ctx.beginPath();
+                                ctx.arc(
+                                    player.x + (Math.random() - 0.5) * 80,
+                                    player.y + (Math.random() - 0.5) * 80,
+                                    2 + Math.random() * 6,
+                                    0, Math.PI * 2
+                                );
+                                ctx.fill();
+                            }, j * 15);
+                        }
+                    } else if (lazer.isAimbot && !isAntiLazerActive) {
+                        // AIMBOT HITS (anti-lazer OFF)
+                        lazer.active = false;
+                        aimbotShots++;
+                        lastDeflectMessage = `💀 AIMBOT HIT! Lost ${lazer.brainrot}🧠 Brainrot!`;
+                        updateDeflectStatus(lastDeflectMessage, false);
+                        player.brainrot = Math.max(0, player.brainrot - lazer.brainrot);
+                    } else if (!lazer.isAimbot) {
+                        // NORMAL SHOT HITS (always hits regardless of anti-lazer)
+                        lazer.active = false;
+                        const damage = Math.floor(lazer.brainrot / 2);
+                        lastDeflectMessage = `🎯 NORMAL SHOT HIT! -${damage}🧠`;
+                        updateDeflectStatus(lastDeflectMessage, false);
+                        player.brainrot = Math.max(0, player.brainrot - damage);
+                    }
+                    
+                    // Update stats
+                    document.getElementById('aimbot-count').textContent = aimbotShots;
+                    document.getElementById('deflect-count').textContent = deflectedShots;
+                    document.getElementById('brainrot-stolen').textContent = brainrotStolen;
+                }
+
+                if (lazer.progress >= 1) {
+                    lazer.active = false;
+                }
+            }
+        }
+
+        // ----- UPDATE DEFLECT STATUS -----
+        function updateDeflectStatus(message, isDeflect) {
+            const statusEl = document.getElementById('deflect-status');
+            statusEl.textContent = message;
+            if (isDeflect) {
+                statusEl.style.background = '#fff';
+                statusEl.style.color = '#000';
+                statusEl.style.border = '3px solid #000';
+                setTimeout(() => {
+                    statusEl.style.background = '#222';
+                    statusEl.style.color = '#fff';
+                    statusEl.style.border = '2px solid #000';
+                }, 1500);
+            } else {
+                statusEl.style.background = '#444';
+                statusEl.style.color = '#fff';
+                setTimeout(() => {
+                    statusEl.style.background = '#222';
+                    statusEl.style.color = '#fff';
+                }, 800);
+            }
+        }
+
+        // ----- DRAW FUNCTIONS -----
+        function drawPlayer() {
+            // Player (you) - with Brainrot counter
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, player.size, 0, Math.PI * 2);
+            ctx.fillStyle = player.hit ? '#fff' : '#aaa';
+            ctx.fill();
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            ctx.fillStyle = '#fff';
+            ctx.font = '12px Courier New';
+            ctx.textAlign = 'center';
+            ctx.fillText(`🧠 YOU (${player.brainrot}🧠)`, player.x, player.y - player.size - 10);
+
+            // Crosshair
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, player.size + 10, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Shield indicator when anti-lazer active
+            if (isAntiLazerActive) {
+                ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, player.size + 25, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, player.size + 30, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        function drawLazers() {
+            for (let lazer of lazers) {
+                if (!lazer.active) continue;
+                
+                const currentX = lazer.x + (lazer.targetX - lazer.x) * lazer.progress;
+                const currentY = lazer.y + (lazer.targetY - lazer.y) * lazer.progress;
+
+                // Determine lazer color
+                let color = '#555';
+                let glowColor = '#555';
+                if (lazer.isAimbot && isAntiLazerActive) {
+                    color = '#888'; // Deflected aimbot
+                    glowColor = '#888';
+                } else if (lazer.isAimbot && !isAntiLazerActive) {
+                    color = '#fff'; // Acti
